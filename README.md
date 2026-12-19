@@ -23,6 +23,37 @@ or run `scripts/decode.sh` to rebuild all four and print SHA256s.
 | v5-pl-unlock.bin | v3 + PL defaults capped 65W (see below). Load Optimized Defaults after flash | 00dfdbb24f31f4167d318f321e70ad40024f255c33213677a01e4db036510d30 |
 | v6-bee-only.bin | v5 + Active P-cores default 1, E-cores All (1P+16E bee hive, see below). Load Optimized Defaults after flash | 0b528283467bb97168ec1a1c72162096a3e4f6d5f97531400af7be9bd4bac945 |
 | v7-all-p-off-test.bin | EXPERIMENTAL TEST: v6 + Per Core Disable default Enabled + Processor Disable[0..15] default checked (all P threads off, 16E only if it POSTs). May NO-POST, CMOS clear will NOT fix (see below) | 98cd23658791e8fb2dba3eefe5e704066a47dae41e64180d5fdd8324ec937a2f |
+| v8-experimental.bin | EXPERIMENTAL: v6 + darker TSE backgrounds/logo, small bee, V2.0C, Larit Labs manufacturer, BIOS date 12/18/2026 (see below). NOT flashed | e78511432a6d5de4983b10f424d4a4d53c7826b7a58d860bbebeb70ee6379c4c |
+
+
+## v8 experimental — read before flashing
+
+Based on **v6 bee-only** (PL 65W defaults + Active P-cores default 1 +
+pentagram), NOT v7 all-P-off. ASRock H610M-HDV/M.2 R2.0 TSE/UI transplant
+assessed and **not done**: donor TSE depends on its matching Setup HII +
+AMITSESetupData access table; swapping without them risks a Setup that will
+not render (same gating hit in v5). In-place edits instead:
+
+- TSE backgrounds (E3BA1793 / 3DD936F6 JPEG, E3BA17AA PNG) darkened ~28%,
+  redrawn text `LARIT // H610M-HDV-2M2  V2.0C` + `Larit Labs  2026-12-18`,
+  small bee. Exact-size replacement (JPEG COM / PNG tEXt padding).
+- Boot logo (52BF7D53, 378x100 BMP): `AQUALABS / LARIT V2.0C` + small bee.
+- Same-length string patches in DXE: `SSTC Technology Inc.` ->
+  `Larit Labs          ` (x4, SMBIOS system/board/chassis manufacturer +
+  sign-on), `V2.0B 090625` -> `V2.0C 121826` (DMI version),
+  BIOS dates `06/09/2025`, `04/15/2025` (x3 ASCII + x1 UTF-16) and SMBIOS
+  release `12/12/2012` (x2) -> `12/18/2026`. AMI vendor string
+  (`American Megatrends International, LLC.`) left unchanged.
+- White TSE panel colour is hardcoded in AMITSE/Skia resources — not changed;
+  backgrounds/logo only are darker.
+- Verification: descriptor+ME (0..0x3D9000) byte-identical to base; diff vs
+  v6 confined to DXE compressed section (0x491245..0x827B7B) + PEI compressed
+  section (0xC81674..0xCAFEE1); LZMA round-trip exact; images re-extracted
+  and decoded; FFS headers/sizes unchanged (file checksum byte 0xAA = none).
+- Caveats: v6 defaults did not visibly bite live (Setup showed 8P+16E, RAPL
+  300W) — after flashing, Load Optimized Defaults, then verify lscpu/RAPL
+  in Linux and cap at 65W there before any load. Programmer backup mandatory;
+  restore base or v6/v7 if it misbehaves. NOT flashed yet.
 
 ## v7 all-P-off TEST — EXPERIMENTAL, read before flashing
 
