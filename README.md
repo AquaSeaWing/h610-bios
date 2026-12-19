@@ -4,7 +4,14 @@ Greg the i9 bee hive board: SSTC (Allied) H610M-HDV-2M2 V2.0A, AMI Aptio V,
 BIOS 2025-06-09, ME 16.1.25.1917, microcode B0671 0x12C (13900K safe).
 Verified live Dec 18 2026: i9-13900K POSTs, 8P+16E, PCH H610 B1 consumer ME.
 
-## Images (bios/*.bin.xz.b64 — decode with scripts/decode.sh)
+## Images (bios/parts/<name>/part-00..03 — decode with scripts/decode.sh)
+
+Each 16MB image is xz-compressed, base64-encoded, and split into 3MB parts
+(whole-file push 413s). Reassemble one image with:
+
+    cat bios/parts/<name>/part-* | base64 -d | xz -d > <name>.bin
+
+or run `scripts/decode.sh` to rebuild all four and print SHA256s.
 
 | File | What | SHA256 of .bin |
 |---|---|---|

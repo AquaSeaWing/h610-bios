@@ -1,10 +1,13 @@
 #!/bin/sh
-# Decode bios/*.bin.xz.b64 -> *.bin and verify hashes
+# Reassemble BIOS images from bios/parts/<name>/part-* chunks.
+# Each image is xz-compressed then base64-encoded, split into 3MB parts
+# (whole-file push 413s). Reassembly:
+#   cat bios/parts/<name>/part-* | base64 -d | xz -d > <name>.bin
 set -e
 cd "$(dirname "$0")/../bios"
-for f in *.bin.xz.b64; do
-  out="${f%.xz.b64}"
-  base64 -d "$f" | xz -d > "$out"
-  echo "decoded $out"
+for d in parts/*/; do
+  name="$(basename "$d")"
+  cat "$d"part-* | base64 -d | xz -d > "$name.bin"
+  echo "decoded $name.bin"
 done
 sha256sum *.bin
