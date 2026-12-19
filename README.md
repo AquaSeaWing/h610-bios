@@ -27,6 +27,14 @@ or run `scripts/decode.sh` to rebuild all four and print SHA256s.
 
 | v9-asrock-transplant.bin | EXPERIMENTAL TRANSPLANT: v8 + ASRock H610M-HDV/M.2 R2.0 AMITSE/Setup/EZ UI set, V2.0D (see below). NOT flashed, may NO-POST / Setup blank | 725e393e353dd53ad0896df515dddb0e1595cb5e482a72d38d140dc03d8781c1 |
 
+| v10-asrock-retry.bin | EXPERIMENTAL RETRY: v9 + ASRock AMITSESetupData/AmiSync/PlatformSetup + FanTuning/MemoryInfo/NCT6796/OEMBOARD, V2.0E. v9 POSTed, Setup blank. NOT flashed, may NO-POST / Setup blank | c36081fa759f3d68c0773dbaa6d9ff41fe30516ce69b8b725c0958f1b3fea3c6 |
+
+## v10 ASRock retry — EXPERIMENTAL, read before flashing
+
+**WARNING: may NO-POST or Setup blank like v9. Programmer restore v8/v7/base mandatory. CMOS clear / Load Optimized Defaults first boot (old SSTC NVRAM shape). Verify RAPL 65W in Linux before load.**
+
+v9 result Dec 18: POSTs, Setup blank cursor blink. Likely cause: v9 kept SSTC AMITSESetupData fe612b72 (0x15d8f) mismatched to ASRock AMITSE/Setup. v10 replaces it with ASRock (0x19474), plus AmiSyncSetupData, PlatformSetup, and adds FanTuningDxe, MemoryInfoDxe, NCT6796DSmm, OEMBOARDSmm. Base v8, DMI V2.0E 121826, Larit Labs. Descriptor/ME identical.
+
 ## v9 ASRock transplant — EXPERIMENTAL, read before flashing
 
 **WARNING: may NO-POST or boot with blank/broken Setup. Programmer restore
