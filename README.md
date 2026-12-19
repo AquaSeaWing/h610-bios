@@ -22,6 +22,31 @@ or run `scripts/decode.sh` to rebuild all four and print SHA256s.
 | v4-bartlett-experimental.bin | EXPERIMENTAL: v3 + D0670 Bartlett microcode (see below). NOT flashed, POST not guaranteed | e2bf90f541323c6641bdc17ba89cb95238f12edca92fe2149d9f07fff1f4b2a6 |
 | v5-pl-unlock.bin | v3 + PL defaults capped 65W (see below). Load Optimized Defaults after flash | 00dfdbb24f31f4167d318f321e70ad40024f255c33213677a01e4db036510d30 |
 | v6-bee-only.bin | v5 + Active P-cores default 1, E-cores All (1P+16E bee hive, see below). Load Optimized Defaults after flash | 0b528283467bb97168ec1a1c72162096a3e4f6d5f97531400af7be9bd4bac945 |
+| v7-all-p-off-test.bin | EXPERIMENTAL TEST: v6 + Per Core Disable default Enabled + Processor Disable[0..15] default checked (all P threads off, 16E only if it POSTs). May NO-POST, CMOS clear will NOT fix (see below) | 98cd23658791e8fb2dba3eefe5e704066a47dae41e64180d5fdd8324ec937a2f |
+
+## v7 all-P-off TEST — EXPERIMENTAL, read before flashing
+
+v6 + Setup IFR default patches: **Per Core Disable Configuration default
+Disabled -> Enabled** (options at IFR 0x5F5A8/0x5F5AF) and **Processor
+Disable checkboxes 0..15 default checked** (checkbox flags byte 0x00 -> 0x03
+at IFR 0x6126A + i*0x35; VarOffsets 0x35F..0x36E). Checkboxes 16..31
+(VarOffsets 0x36F..0x37E) stay default unchecked. v5 PL 65W defaults, v6
+Active P-cores default 1 (fallback setting), pentagram V2.0B unchanged.
+
+Mapping assumption: checkbox i = logical processor i (each checkbox is
+SuppressIf-gated on availability bitmap bit 1<<i, prompts are N/A strings).
+On 13900K, logical 0..15 = 8 P-cores x2 HT and 16..31 = 16 E-cores under
+both plausible enumerations (thread-interleaved or core-major); ordering
+within the first 16 is unproven, the P/E split at 16 is the assumption.
+If it POSTs: 16 E-cores only, 16 threads. Verify live (Setup / lscpu).
+
+**WARNING: may NO-POST.** pcode acceptance of all P-cores disabled
+(including BSP thread 0) is unproven. The defaults themselves are
+all-P-off, so **CMOS clear / Load Optimized Defaults will NOT fix it** —
+they re-apply the test defaults. Recovery is programmer restore of
+base-H61MSA20.bin or v6-bee-only.bin. Programmer backup mandatory before
+flashing. After flashing, Load Optimized Defaults once to apply, then
+verify core count before any load test.
 
 ## v6 bee-only — read before flashing
 
