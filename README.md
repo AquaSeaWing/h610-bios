@@ -19,9 +19,30 @@ or run `scripts/decode.sh` to rebuild all four and print SHA256s.
 | v1-larit-logo.bin | Flash #1: bee+dragon 378x100 logo only. Flashed + booted Dec 18 (AMI logo still at POST) | 075c60b0e5d1d4734327c83abdfdc4509d1b64c5e03a9e778fb89cb499953082 |
 | v2-larit-logo-text.bin | Logo v2: emblem + gold LARIT text (not flashed) | aa10d6e8e2b9e4c7d4562d8f8a715d22bea57c4f9d147a63d45bb10ca24a3dfb |
 | v3-pentagram-v2.0B.bin | Flash #2: pentagram website logo, de-OEM TSE backgrounds, DMI version V2.0A -> V2.0B | 36a9ada1b48e35934afa7deed58214c3e65a83ce861e26e103b6450d2260f392 |
+| v4-bartlett-experimental.bin | EXPERIMENTAL: v3 + D0670 Bartlett microcode (see below). NOT flashed, POST not guaranteed | e2bf90f541323c6641bdc17ba89cb95238f12edca92fe2149d9f07fff1f4b2a6 |
 
 All images 16,777,216 bytes. Descriptor + ME byte-identical to base in every mod;
-diffs confined to compressed BIOS sections, verified by re-parse (UEFIExtract clean).
+verified by re-parse (UEFIExtract clean).
+
+## v4 Bartlett experimental — read before flashing
+
+- Microcode source: Intel's official Intel-Linux-Processor-Microcode-Data-Files,
+  `intel-ucode/06-d7-00` (sha256 b44b64226a0592240216396f9de11a8cf63b55f7455f261dba342d2103b8e859).
+  Blob header sig B0671, revision 0x137, date 2026-02-18, platform flags 0x36,
+  total size 246,784, dword checksum sums to 0. Extended signature table lists
+  B0671 + B0674 + **D0670** (Bartlett Lake P-core-only, family 6 model D7) —
+  one blob serves all three.
+- Splice: blob written into microcode-FV padding file at file offset 0xB50000
+  (was all 0xFF); FIT microcode entry 7 repointed 0xFFAAB400 -> 0xFFB50000.
+  All other FIT entries and microcodes untouched; old B0671 rev 0x12C blob remains
+  in the microcode file. Side effect: 13900K early microcode becomes rev 0x137.
+- Diff vs v3 confined to 0xB4A1F1 (FIT entry) + 0xB50000..0xB8C3FF (blob).
+- **POST not guaranteed**: base firmware has zero D0670 references (no CPU-init /
+  FSP / reference-code support found) — microcode alone may not POST a Bartlett.
+  H610 (non-E) PCH support is also unproven; MSI Z690/Z790 and H610E industrial
+  boards are the known-working routes.
+- Flash only when a Bartlett chip is in hand. Programmer backup mandatory first.
+  Restore image is base-H61MSA20.bin.
 
 ## Flashing
 
@@ -35,4 +56,4 @@ PL1/PL2, Active P/E-cores, turbo ratios, voltage offsets, memory OC exist in Set
 IFR and are conditional (override toggles), not OEM-suppressed. Visibility gating
 if any lives in proprietary AMITSESetupData access table — AMIBCP route, not blind
 patched. Unlimited ICCMAX (512A) defaults never touched: H610 VRM would die.
-No D0670 Bartlett microcode / CPU-init reference in this firmware.
+Base firmware has no D0670 CPU-init reference; v4 adds microcode only.
