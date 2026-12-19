@@ -21,6 +21,23 @@ or run `scripts/decode.sh` to rebuild all four and print SHA256s.
 | v3-pentagram-v2.0B.bin | Flash #2: pentagram website logo, de-OEM TSE backgrounds, DMI version V2.0A -> V2.0B | 36a9ada1b48e35934afa7deed58214c3e65a83ce861e26e103b6450d2260f392 |
 | v4-bartlett-experimental.bin | EXPERIMENTAL: v3 + D0670 Bartlett microcode (see below). NOT flashed, POST not guaranteed | e2bf90f541323c6641bdc17ba89cb95238f12edca92fe2149d9f07fff1f4b2a6 |
 | v5-pl-unlock.bin | v3 + PL defaults capped 65W (see below). Load Optimized Defaults after flash | 00dfdbb24f31f4167d318f321e70ad40024f255c33213677a01e4db036510d30 |
+| v6-bee-only.bin | v5 + Active P-cores default 1, E-cores All (1P+16E bee hive, see below). Load Optimized Defaults after flash | 0b528283467bb97168ec1a1c72162096a3e4f6d5f97531400af7be9bd4bac945 |
+
+## v6 bee-only — read before flashing
+
+v5 + Setup IFR default patch: **Active Performance-cores default All -> 1**
+(option default flags moved in Setup module at IFR 0x32827/0x328BF).
+Active Efficient-cores stays default All; Per Core Disable Configuration stays
+default Disabled; v5 PL 65W defaults and pentagram V2.0B unchanged.
+Result after **Load Optimized Defaults**: 1 P-core (2 threads w/ HT) + 16 E-cores.
+
+Why not 0 P-cores: firmware floor is 1 — Active Performance-cores OneOf is
+Min 1, options All/7/6/5/4/3/2/1, no 0. The Processor Disable form has 32
+per-logical-processor checkboxes, but prompt/mapping (N/A strings) and pcode
+acceptance of all-P-disabled are unproven; blind defaulting those risks a
+no-POST default that CMOS clear cannot undo (defaults themselves would be
+bee-only), so not patched. Verify core count live after flash
+(Setup CPU info / OS lscpu: expect 1P+16E, 18 threads with HT).
 
 ## v5 PL cap — read before flashing
 
