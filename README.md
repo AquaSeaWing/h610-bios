@@ -25,6 +25,37 @@ or run `scripts/decode.sh` to rebuild all four and print SHA256s.
 | v7-all-p-off-test.bin | EXPERIMENTAL TEST: v6 + Per Core Disable default Enabled + Processor Disable[0..15] default checked (all P threads off, 16E only if it POSTs). May NO-POST, CMOS clear will NOT fix (see below) | 98cd23658791e8fb2dba3eefe5e704066a47dae41e64180d5fdd8324ec937a2f |
 | v8-experimental.bin | EXPERIMENTAL: v6 + darker TSE backgrounds/logo, small bee, V2.0C, Larit Labs manufacturer, BIOS date 12/18/2026 (see below). NOT flashed | e78511432a6d5de4983b10f424d4a4d53c7826b7a58d860bbebeb70ee6379c4c |
 
+| v9-asrock-transplant.bin | EXPERIMENTAL TRANSPLANT: v8 + ASRock H610M-HDV/M.2 R2.0 AMITSE/Setup/EZ UI set, V2.0D (see below). NOT flashed, may NO-POST / Setup blank | 725e393e353dd53ad0896df515dddb0e1595cb5e482a72d38d140dc03d8781c1 |
+
+## v9 ASRock transplant — EXPERIMENTAL, read before flashing
+
+**WARNING: may NO-POST or boot with blank/broken Setup. Programmer restore
+of v7/v8/base is the recovery path. Do not flash without programmer in hand.**
+
+Based on **v8** (Larit Labs, 12/18/2026; DMI bumped V2.0C -> V2.0D).
+Donor: ASRock H610M-HDV/M.2 R2.0 BIOS 9.01 official ROM
+(sha256 a3f6e9196cabd6f69defa0090b565e00ae74de2a249ab6dab6ec970268cde693).
+SSTC descriptor/ME/microcode/drivers kept; only the DXE UI set transplanted:
+
+- Replaced: Setup HII 899407d7 (0xecaaa -> 0x190f8a), AMITSE/BootManager
+  b1da0adf (0x12d14 -> 0x5e0a3, ASRock Easy Setup), small Setup e6a7a1ce.
+- Added: 393 ASRock-only files referenced by ASRock AMITSE (icon/theme
+  freeforms + iFlashDxeBin), plus EzConfigDxe and AAFTblDxe.
+- Removed: SSTC Skia TSE a2df5376 and orphaned SSTC TSE backgrounds
+  (3dd936f6/e3ba1793/e3ba17aa) — needed for size and to avoid two TSEs.
+- DXE FV rebuilt (0xdc1000 -> 0xf2b000), LZMA recompressed 4,949,985 B,
+  grown into outer FV free space (file 0x4910c0, ends before 0x990000).
+  FFS/FV checksums recomputed; re-parsed clean, 829 files, 0 bad checksums.
+- Descriptor+ME (0..0x3D9000) byte-identical to v8/base. Diff confined to
+  DXE compressed file region 0x4910d0..0x9498d0.
+- NOT transplanted: ASRock FanTuning/MemoryInfo/NCT6796 SMM etc.
+  (board-specific SuperIO) — ASRock Setup pages depending on them may be
+  blank or crash. ASRock Setup defaults replace v5/v6 PL/core defaults:
+  verify RAPL/lscpu in Linux, cap 65W there before any load on H610 VRM.
+  Existing NVRAM (AMITSESetup) is SSTC-shaped; Load Optimized Defaults /
+  CMOS clear may be needed, and may still not render.
+- Parts: bios/parts/v9-asrock-transplant/part-00..04 (5 parts, less
+  compressible). Reassemble as usual. NOT flashed yet.
 
 ## v8 experimental — read before flashing
 
