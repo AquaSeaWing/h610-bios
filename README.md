@@ -20,6 +20,18 @@ or run `scripts/decode.sh` to rebuild all four and print SHA256s.
 | v2-larit-logo-text.bin | Logo v2: emblem + gold LARIT text (not flashed) | aa10d6e8e2b9e4c7d4562d8f8a715d22bea57c4f9d147a63d45bb10ca24a3dfb |
 | v3-pentagram-v2.0B.bin | Flash #2: pentagram website logo, de-OEM TSE backgrounds, DMI version V2.0A -> V2.0B | 36a9ada1b48e35934afa7deed58214c3e65a83ce861e26e103b6450d2260f392 |
 | v4-bartlett-experimental.bin | EXPERIMENTAL: v3 + D0670 Bartlett microcode (see below). NOT flashed, POST not guaranteed | e2bf90f541323c6641bdc17ba89cb95238f12edca92fe2149d9f07fff1f4b2a6 |
+| v5-pl-unlock.bin | v3 + PL defaults capped 65W (see below). Load Optimized Defaults after flash | 00dfdbb24f31f4167d318f321e70ad40024f255c33213677a01e4db036510d30 |
+
+## v5 PL cap — read before flashing
+
+Live Setup (Dec 18) hides Platform PL1/PL2 + Turbo Options (form ends at
+Dual Tau Boost) despite unsuppressed IFR — AMITSESetupData gating, not safely
+patchable blind. v5 instead patches Setup IFR **defaults** in the Setup module:
+Package PL1/PL2 300000 -> 65000 mW (override already default Enabled),
+Platform PL1/PL2 Enable default Disabled -> Enabled, Platform PL1/PL2 Power
+default 0 -> 65000 mW. **After flashing, Load Optimized Defaults** or existing
+NVRAM values (300W) persist. Verify cap live (RAPL/package power) before load.
+Unlimited ICCMAX untouched.
 
 All images 16,777,216 bytes. Descriptor + ME byte-identical to base in every mod;
 verified by re-parse (UEFIExtract clean).
