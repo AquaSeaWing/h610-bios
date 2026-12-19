@@ -1,0 +1,31 @@
+# h610-bios — SSTC-H61MSA20 / H610M-HDV-2M2 LARIT BIOS mods
+
+Greg the i9 bee hive board: SSTC (Allied) H610M-HDV-2M2 V2.0A, AMI Aptio V,
+BIOS 2025-06-09, ME 16.1.25.1917, microcode B0671 0x12C (13900K safe).
+Verified live Dec 18 2026: i9-13900K POSTs, 8P+16E, PCH H610 B1 consumer ME.
+
+## Images (bios/*.bin.xz.b64 — decode with scripts/decode.sh)
+
+| File | What | SHA256 of .bin |
+|---|---|---|
+| base-H61MSA20.bin | Original USB image, restore image | 4d16a524389d0bf37bf91d1325cd68d93538a87f19a352db3874dcdf30d6a866 |
+| v1-larit-logo.bin | Flash #1: bee+dragon 378x100 logo only. Flashed + booted Dec 18 (AMI logo still at POST) | 075c60b0e5d1d4734327c83abdfdc4509d1b64c5e03a9e778fb89cb499953082 |
+| v2-larit-logo-text.bin | Logo v2: emblem + gold LARIT text (not flashed) | aa10d6e8e2b9e4c7d4562d8f8a715d22bea57c4f9d147a63d45bb10ca24a3dfb |
+| v3-pentagram-v2.0B.bin | Flash #2: pentagram website logo, de-OEM TSE backgrounds, DMI version V2.0A -> V2.0B | 36a9ada1b48e35934afa7deed58214c3e65a83ce861e26e103b6450d2260f392 |
+
+All images 16,777,216 bytes. Descriptor + ME byte-identical to base in every mod;
+diffs confined to compressed BIOS sections, verified by re-parse (UEFIExtract clean).
+
+## Flashing
+
+FPT software flash works on this board (open descriptor). Rename image to
+H61MSA20.bin for the flash script. Keep base image as restore; programmer backup
+is brick insurance.
+
+## Menu unlock status
+
+PL1/PL2, Active P/E-cores, turbo ratios, voltage offsets, memory OC exist in Setup
+IFR and are conditional (override toggles), not OEM-suppressed. Visibility gating
+if any lives in proprietary AMITSESetupData access table — AMIBCP route, not blind
+patched. Unlimited ICCMAX (512A) defaults never touched: H610 VRM would die.
+No D0670 Bartlett microcode / CPU-init reference in this firmware.
